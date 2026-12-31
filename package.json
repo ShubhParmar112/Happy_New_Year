@@ -1,0 +1,17 @@
+{
+  "name": "a-sky-full-of-us",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Shubh × Mannat, New Year 2027. An animated short film that is also a website.",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "characters": "node tools/extract-characters.mjs",
+    "music": "python tools/make-music.py",
+    "test": "node tools/test.mjs",
+    "video": "node tools/render-video.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1"
+  }
+}

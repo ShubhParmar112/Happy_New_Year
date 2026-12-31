@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Character reference: Shubh and Mannat</title>
+<style>
+  body { margin: 0; width: 1600px; padding: 48px; box-sizing: border-box; background: #fff8f0; color: #4a302d; font: 20px/1.4 Newsreader, Georgia, serif; }
+  @font-face { font-family: Gloock; src: url(../assets/fonts/gloock-latin-400-normal.woff2); }
+  @font-face { font-family: Newsreader; src: url(../assets/fonts/newsreader-latin-400-normal.woff2); }
+  h1, h2 { font: 400 44px/1.1 Gloock; margin: 0 0 8px; } h2 { font-size: 26px; margin: 40px 0 12px; }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; } .row.six { grid-template-columns: repeat(6, 1fr); }
+  figure { margin: 0; text-align: center; } figure > :first-child { width: 100%; height: auto; display: block; } figcaption { margin-top: 8px; }
+  .dark { background: #111e55; } .swatches { display: flex; flex-wrap: wrap; gap: 12px 20px; } .swatches span { display: flex; align-items: center; gap: 8px; } i { width: 28px; height: 28px; border-radius: 4px; border: 1px solid #0002; }
+</style>
+<h1>Shubh and Mannat</h1>
+<div>The source of truth for every scene. Geometry and colours come unchanged from the Cosytales page.</div>
+<h2>Original artwork, and the same artwork as the film draws it</h2>
+<div class="row" id="match"></div>
+<h2>The film's poses (only joints move)</h2>
+<div class="row six" id="poses"></div>
+<h2>Colours</h2>
+<div class="swatches" id="colours"></div>
+<script src="../js/characters.js"></script>
+<script src="../js/scene.js"></script>
+<script>
+  const { parseCharacter, drawCharacter, REST } = window.Scene;
+  const W = 432, H = 624; // 4 px per unit of the 108 x 156 view box
+  function film(who, pose, scale = 4) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.scale(scale, scale); x.translate(W / scale / 2 - 50, H / scale - 122);
+    drawCharacter(x, parseCharacter(CHARACTERS[who]), { ...REST, ...pose }, 0);
+    return c;
+  }
+  const add = (to, el, text) => { const f = document.createElement('figure'), k = document.createElement('figcaption'); k.textContent = text; f.append(el, k); document.getElementById(to).append(f); };
+  const image = async (who) => { const i = new Image(); i.src = `../assets/characters/${who}.svg`; await i.decode(); return i; };
+
+  /** Share of pixels that differ visibly between the original SVG and the film's drawing. */
+  window.sheet = (async () => {
+    const diff = {};
+    for (const who of ['shubh', 'mannat']) {
+      const name = who[0].toUpperCase() + who.slice(1);
+      const svg = await image(who), mine = film(who, {});
+      add('match', svg, `${name}, from Cosytales`); add('match', mine, `${name}, in the film`);
+      const o = document.createElement('canvas'); o.width = W; o.height = H;
+      const ox = o.getContext('2d'); ox.drawImage(svg, 0, 0, W, H);
+      // the film casts its own shadow on the grass, so compare everything above the feet
+      const a = ox.getImageData(0, 0, W, 580).data, b = mine.getContext('2d').getImageData(0, 0, W, 580).data;
+      let off = 0, all = 0;
+      for (let i = 0; i < a.length; i += 4) { if (a[i + 3] < 8 && b[i + 3] < 8) continue; all++; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) + Math.abs(a[i + 3] - b[i + 3]) > 60) off++; }
+      diff[who] = off / all;
+      for (const [text, pose] of [['reaching', { lean: 11, armF: 34, head: 5, lookY: 1.6 }], ['making a wish', { closed: 1, head: 4 }], ['watching it rise', { head: -15, lookX: 0.6, lookY: -2.6, joy: who === 'mannat' ? 1 : 0 }]]) add('poses', film(who, pose, 3.5), `${name}, ${text}`);
+      const seen = new Set();
+      new DOMParser().parseFromString(CHARACTERS[who], 'image/svg+xml').querySelectorAll('[fill]').forEach((e) => { const f = e.getAttribute('fill'); if (f !== 'none' && !f.startsWith('rgba')) seen.add(f); });
+      const box = document.getElementById('colours');
+      const label = document.createElement('strong'); label.textContent = name; box.append(label);
+      for (const f of seen) { const s = document.createElement('span'), i = document.createElement('i'); i.style.background = f; s.append(i, '#' + f.match(/\d+/g).map((n) => (+n).toString(16).padStart(2, '0')).join('')); box.append(s); }
+    }
+    await document.fonts.ready;
+    return diff;
+  })();
+</script>
