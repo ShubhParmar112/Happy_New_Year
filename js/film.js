@@ -122,9 +122,9 @@
     // ── Scene 5 · A message from Shubh (36 to 45) ───────────────────────────
     to(S.wish, 35.4, 36.9, { small: 1, ease: 'power1.inOut' });
     $$('.letter [data-in]').forEach((el, i) => {
-      tl.fromTo(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power2.out' }, 36 + i * 0.42);
+      tl.fromTo(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power2.out' }, 36 + i * 0.4);
     });
-    tl.fromTo($('.letter__sign'), { clipPath: 'inset(-40% 100% -40% -10%)' }, { clipPath: 'inset(-40% -10% -40% -10%)', duration: 1.3, ease: 'power1.inOut' }, 38.4);
+    tl.fromTo($('.letter__sign'), { clipPath: 'inset(-40% 100% -40% -10%)' }, { clipPath: 'inset(-40% -10% -40% -10%)', duration: 1.3, ease: 'power1.inOut' }, 38.7);
     // under it, they lean into each other
     to(both, 38, 39.6, { gaze: 0, head: -3, lookX: 1, lookY: -1 });
     to(both, 38.4, 40.2, { lean: 7, head: -1 });

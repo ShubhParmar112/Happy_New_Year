@@ -61,7 +61,7 @@ try {
   await step('the message is word for word', async () => {
     const page = await open('/?export');
     const text = await page.locator('.letter').evaluate((el) => el.textContent.replace(/\s+/g, ' ').trim());
-    assert.equal(text, "Mannat, Another year, another 365 chances to love you, laugh with you, make memories with you and dream together. I don't know what this year has waiting for us, but I know one thing — I want you beside me through it all. Here's to us. Always. Forever yours, Shubh");
+    assert.equal(text, "Mannat, Another year, another 365 days to fall in love with you all over again, to laugh with you, dream with you, and call you mine. I don't know what this year has waiting for us, but my heart knows one thing, I want you beside me through it all. I love you, baby. More than I ever manage to say. Here's to us. Always. Forever yours, Shubh");
     await page.close();
   });
 

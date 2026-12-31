@@ -45,9 +45,10 @@ html, body { height: 100%; overflow: hidden; background: var(--night); color: va
 .letter {
   position: absolute; inset: 6.5% 0 auto; margin: auto; padding: 0 28px;
   max-width: calc(56px + 82 * var(--u));
-  font-size: calc(4.5 * var(--u)); line-height: 1.48; text-wrap: balance;
+  font-size: calc(4.2 * var(--u)); line-height: 1.48; text-wrap: balance;
 }
-.letter p + p { margin-top: 0.85em; }
+.letter p + p { margin-top: 0.75em; }
+.together { white-space: nowrap; }
 .letter__heart { width: calc(11 * var(--u)); height: calc(11 * var(--u)); margin: 0 auto calc(4.6 * var(--u)); }
 .letter .letter__to { font: 400 1.6em / 1.2 var(--display); }
 .letter .letter__from { margin-top: 1.1em; color: var(--ink-soft); }
@@ -88,11 +89,14 @@ html, body { height: 100%; overflow: hidden; background: var(--night); color: va
 
 .is-exporting :is(.opening, .controls) { display: none; }
 
-/* Wide screens: fewer, longer lines, so the letter can be larger and still clear their hats */
-@media (min-aspect-ratio: 1/1) {
-  .letter { inset-block-start: 4.5%; max-width: calc(56px + 176 * var(--u)); font-size: calc(5.5 * var(--u)); line-height: 1.42; }
+/* Tablets and wide screens: fewer, longer lines, so the letter can be larger and still clear their hats */
+@media (min-aspect-ratio: 2/3) {
+  .letter { inset-block-start: 4.5%; max-width: calc(56px + 176 * var(--u)); font-size: calc(5 * var(--u)); line-height: 1.42; }
   .letter__heart { margin-bottom: calc(3 * var(--u)); }
   .letter p + p { margin-top: 0.65em; }
   .letter .letter__from { margin-top: 0.8em; }
   .letter .letter__sign { font-size: 2.3em; }
+}
+@media (min-aspect-ratio: 2/3) and (max-aspect-ratio: 1/1) {
+  .letter { font-size: calc(4.5 * var(--u)); }
 }
