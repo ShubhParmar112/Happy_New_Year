@@ -174,6 +174,8 @@
       Object.assign(O, { black: 0.15 + 0.85 * fade, stars: 0.75, clouds: 0.8 });
       O.cam = { x: 0, y: -430, span: 300, ay: 0.5 };
       O.lantern.alpha = 0;
+      O.shubh.x = -9999; // out of shot, so tall phones don't give the surprise away
+      O.mannat.x = 9999;
       scene.render(O, t, { track, spots });
     }
     tl.time(0, true);
