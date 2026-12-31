@@ -135,6 +135,10 @@
     to(both, 39.3, 40.5, { lean: 9, armF: -50, armB: -14, ease: 'power2.inOut' });
     tl.set(S, { heInFront: 1 }, 39.6);
     to(both, 40.2, 40.6, { closed: 1 });
+    // then they tip their heads up and kiss
+    to(S.shubh, 40.8, 41.5, { x: -31.5, lean: 9, head: -20, lookX: 1, lookY: 0, ease: 'power2.inOut' });
+    to(S.mannat, 40.8, 41.5, { x: 31.5, lean: 9, head: -20, lookX: 1, lookY: 0, ease: 'power2.inOut' });
+    to(both, 40.9, 41.3, { pucker: 1 });
     for (const beat of [37.5, 39, 40.5, 42, 43.5]) tl.to(S.wish, { keyframes: { beat: [0, 1, 0.25, 0.7, 0] }, duration: 0.8, ease: 'none' }, beat);
     // the edges fade into the night; her letter stays lit
     to(S, 42.6, DURATION, { vignette: 1 });

@@ -12,6 +12,8 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, k) => a + (b - a) * k;
   const smooth = (k) => k * k * (3 - 2 * k);
+  // the one expression Cosytales doesn't have: small lips at the front of the face, for the kiss
+  const LIPS = new Path2D('M73 56.2C77.4 54.6 80 57.4 77.4 59.4C80 60.8 78 64.4 73.2 63C74.4 60.8 74.4 58.4 73 56.2Z');
   const HEART = new Path2D('M12 21s-7.5-4.6-9.6-9.2C.9 8.5 2.8 4.5 6.6 4.5c2.2 0 3.6 1.2 4.4 2.6.8-1.4 2.2-2.6 4.4-2.6 3.8 0 5.7 4 4.2 7.3C19.5 16.4 12 21 12 21z');
 
   /** Seeded random numbers: the same sky every time. */
@@ -94,7 +96,7 @@
     return clamp(near / 0.09, 0.1, 1);
   }
 
-  const REST = { x: 0, y: 0, lean: 0, head: 0, lookX: 0, lookY: 0, armF: 0, armB: 0, closed: 0, joy: 0, walk: 0, grip: 0, gaze: 0, flip: 1, seed: 0 };
+  const REST = { x: 0, y: 0, lean: 0, head: 0, lookX: 0, lookY: 0, armF: 0, armB: 0, closed: 0, joy: 0, pucker: 0, walk: 0, grip: 0, gaze: 0, flip: 1, seed: 0 };
 
   function drawCharacter(c, node, pose, t) {
     const parts = {
@@ -117,8 +119,8 @@
       'foot--b': () => foot(Math.PI),
       'eyes-open': () => { c.globalAlpha *= 1 - pose.closed; about(c, 64, 50, 0, 1, blinkAt(t, pose.seed)); },
       'eyes-closed': () => { c.globalAlpha *= pose.closed; },
-      'mouth--smile': () => { c.globalAlpha *= 1 - pose.joy; },
-      'mouth-open': () => { c.globalAlpha *= pose.joy; },
+      'mouth--smile': () => { c.globalAlpha *= (1 - pose.joy) * (1 - pose.pucker); },
+      'mouth-open': () => { c.globalAlpha *= pose.joy * (1 - pose.pucker); },
     };
     const phase = (t * TAU) / 0.46;
     const breath = Math.sin(((t + pose.seed) * TAU) / 3.4) * 0.007;
@@ -137,7 +139,14 @@
       // the original hides closed eyes and the open mouth with opacity 0; the pose decides here instead
       if (!(animated && n.opacity === 0)) c.globalAlpha *= n.opacity;
       if (show && c.globalAlpha > 0.004) {
-        if (n.kids) n.kids.forEach(visit);
+        if (n.kids) {
+          n.kids.forEach(visit);
+          if (n.part.includes('face') && pose.pucker > 0) {
+            c.globalAlpha *= pose.pucker;
+            c.fillStyle = '#d4636f';
+            c.fill(LIPS);
+          }
+        }
         else {
           if (n.fill) {
             const a = c.globalAlpha;
@@ -325,10 +334,13 @@
       sx: rw(), sy: rw(), d: rw(), r: 0.6 + rw() ** 2 * 1.1, w: 1 + rw() * 2.4, p: rw() * TAU, swirl: (rw() - 0.5) * 2,
     }));
     /** Lets "2027" be written in stars, using the display font once it has loaded. */
+    let yearFont = 'serif';
+    const YEAR_SIZE = 270 / 720; // font size as a share of the width of the spot it fills
     function writeYear(font) {
-      const W = 720, H = 220;
+      yearFont = font;
+      const W = 720, H = 300;
       const c = sprite(W, H, (g) => {
-        g.font = `190px ${font}`;
+        g.font = `${YEAR_SIZE * W}px ${font}`;
         g.textAlign = 'center';
         g.textBaseline = 'middle';
         g.fillText('2027', W / 2, H / 2);
@@ -338,6 +350,11 @@
       const r = seeded(3);
       wishes.forEach((w) => { if (on.length) w.year = on[Math.floor(r() * on.length)]; });
     }
+
+    const rk = seeded(14);
+    const kisses = Array.from({ length: 11 }, (_, i) => ({
+      born: 41.5 + i * 0.3, x: (i % 2 ? 1 : -1) * (26 + rk() * 56), rise: 34 + rk() * 34, r: 0.3 + rk() * 0.26, p: rk() * TAU, tone: ['#ee6a63', '#f6cb7d', '#efc9d3'][i % 3],
+    }));
 
     let vw = 1, vh = 1, dpr = 1;
     function resize(w, h, ratio) {
@@ -786,6 +803,21 @@
       solid(cx, cy, heart.r * beat * w.heart, 0.94 * w.show * big);
       solid(small.x, small.y, small.r * beat, 0.95 * settled);
 
+      // the sparks land, and the numbers they were drawing come up clear and solid
+      const clear = smooth(clamp((w.year - 0.62) / 0.38)) * (1 - smooth(clamp(w.small * 2.5)));
+      if (clear > 0) {
+        const size = YEAR_SIZE * year.r * 2;
+        const g = ctx.createLinearGradient(0, year.y - size * 0.4, 0, year.y + size * 0.4);
+        g.addColorStop(0, '#fff3cf');
+        g.addColorStop(1, '#f6c365');
+        ctx.globalAlpha = clear;
+        ctx.fillStyle = g;
+        ctx.font = `${size}px ${yearFont}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('2027', year.x, year.y);
+      }
+
       ctx.globalCompositeOperation = 'lighter';
       const stag = (k, d) => smooth(clamp(k * 1.5 - d * 0.5));
       for (const p of wishes) {
@@ -804,12 +836,31 @@
           const arc2 = Math.sin(Math.PI * z) * p.swirl * vw * 0.09;
           x0 = lerp(x0, small.x + p.b[0] * small.r * 1.12 * beat, z) + arc2;
           y0 = lerp(y0, small.y + p.b[1] * small.r * 1.12 * beat, z) + arc2 * 0.5;
-          alpha = lerp(lerp(alpha, 0.75 + alpha * 0.25, y), alpha * 0.5, z);
-          size *= lerp(lerp(1, 1.25, y), 0.62, z);
+          alpha *= lerp(1, 0.5, Math.max(z, clear));
+          size *= lerp(1, 0.62, Math.max(z, clear));
         }
         stamp(ember, x0, y0, size * 3.1 * unit, w.show * clamp(h * 1.6) * (0.25 + 0.75 * alpha));
       }
       ctx.globalCompositeOperation = 'source-over';
+    }
+
+    /** A few small hearts that float up from the kiss. */
+    function drawKiss(t) {
+      if (t < kisses[0].born) return;
+      use(ctx, layer(1));
+      for (const h of kisses) {
+        const k = (t - h.born) / 3.2;
+        if (k <= 0 || k >= 1) continue;
+        ctx.save();
+        ctx.translate(h.x * (0.35 + 0.65 * Math.sqrt(k)) + Math.sin(t * 1.6 + h.p) * 2, -88 - k * h.rise);
+        ctx.rotate(Math.sin(t * 1.3 + h.p) * 0.2);
+        ctx.scale(h.r * clamp(k * 6), h.r * clamp(k * 6));
+        ctx.translate(-11, -12.5);
+        ctx.globalAlpha = clamp(k * 6) * clamp((1 - k) * 2.4);
+        ctx.fillStyle = h.tone;
+        ctx.fill(HEART);
+        ctx.restore();
+      }
     }
 
     function drawVeil(S) {
@@ -840,6 +891,7 @@
       drawHill(S, t, light);
       drawGlow(S, t, true);
       drawLantern(S, t);
+      drawKiss(t); // behind them, so no heart covers a face
       for (const who of S.heInFront ? ['mannat', 'shubh'] : ['shubh', 'mannat']) drawPerson(who, S, t, light);
       drawGlow(S, t, false);
       drawMotes(S, t, light);
