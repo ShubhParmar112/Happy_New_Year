@@ -840,8 +840,7 @@
       drawHill(S, t, light);
       drawGlow(S, t, true);
       drawLantern(S, t);
-      drawPerson('shubh', S, t, light);
-      drawPerson('mannat', S, t, light);
+      for (const who of S.heInFront ? ['mannat', 'shubh'] : ['shubh', 'mannat']) drawPerson(who, S, t, light);
       drawGlow(S, t, false);
       drawMotes(S, t, light);
       drawSparks(S, t, track);

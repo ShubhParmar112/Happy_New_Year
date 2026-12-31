@@ -19,6 +19,7 @@
       black: 1, vignette: 0, stars: 0, moon: 0, clouds: 0, motes: 0,
       night: 0.85, // how strongly the night colours the pair
       above: 0, // 0 = moonlight from above, 1 = golden light from the heart
+      heInFront: 0, // 1 = Shubh is drawn over Mannat, as in the Cosytales hug
       follow: 0, // 1 = the camera follows the lantern
       cam: { x: 0, y: -600, span: 380, ay: 0.5 },
       shubh: { x: -80, flip: 1, head: 6, lookX: 0.3, lookY: 1.6, seed: 0.3 },
@@ -125,9 +126,14 @@
       tl.fromTo(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power2.out' }, 36 + i * 0.4);
     });
     tl.fromTo($('.letter__sign'), { clipPath: 'inset(-40% 100% -40% -10%)' }, { clipPath: 'inset(-40% -10% -40% -10%)', duration: 1.3, ease: 'power1.inOut' }, 38.7);
-    // under it, they lean into each other
-    to(both, 38, 39.6, { gaze: 0, head: -3, lookX: 1, lookY: -1 });
-    to(both, 38.4, 40.2, { lean: 7, head: -1 });
+    // under it, they step in, hug and kiss: the same poses as the end of Cosytales
+    to(both, 38, 39.2, { gaze: 0, head: 0, lookX: 1, lookY: 0 });
+    to(both, 38.5, 38.7, { walk: 0.5 });
+    to(S.shubh, 38.6, 39.6, { x: -42 });
+    to(S.mannat, 38.6, 39.6, { x: 42 });
+    to(both, 39.4, 39.6, { walk: 0 });
+    to(both, 39.3, 40.5, { lean: 9, armF: -50, armB: -14, ease: 'power2.inOut' });
+    tl.set(S, { heInFront: 1 }, 39.6);
     to(both, 40.2, 40.6, { closed: 1 });
     for (const beat of [37.5, 39, 40.5, 42, 43.5]) tl.to(S.wish, { keyframes: { beat: [0, 1, 0.25, 0.7, 0] }, duration: 0.8, ease: 'none' }, beat);
     // the edges fade into the night; her letter stays lit
